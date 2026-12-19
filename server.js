@@ -18,7 +18,7 @@ const CFG = {
 };
 const PORT = +(process.env.PORT || 8080);
 const MAX_TRX = 5e6, MAX_HARI = 10e6, SALDO_MIN = 5e4, SESI = 120e3;
-const pool = mysql.createPool({ ...CFG, connectionLimit: 10, dateStrings: true });
+const pool = mysql.createPool({ ...CFG, connectionLimit: 10, dateStrings: true, allowPublicKeyRetrieval: true });
 const sess = new Map();
 const USAGE = `Perintah admin:
   node server.js cek
