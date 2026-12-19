@@ -32,7 +32,8 @@ Server hanya menerima koneksi dari `localhost`, jadi tidak terbuka ke jaringan.
 | `index.html` | Tampilan ATM (satu file, tanpa library) |
 | `package.json` | Dependensi Node.js (`mysql2`) |
 | `setup.bat` | Membuat database, user MySQL, dan file `.env` |
-| `start-atm.bat` | Menjalankan server dan Edge kiosk |
+| `start-atm.bat` | Menjalankan server, menunggu siap, lalu membuka Edge kiosk |
+| `kiosk-on.bat` / `kiosk-off.bat` | Mengunci / membuka kunci akun `atm` ke layar ATM |
 | `update.bat` | Mengambil pembaruan dari GitHub |
 | `.env.example` | Contoh konfigurasi |
 
@@ -109,18 +110,28 @@ Tabel dan data demo dibuat otomatis. Buka <http://localhost:8080> di Edge.
 | 1234 5678 9012 3456 (Budi Santoso) | 1234 | Rp 5.000.000 |
 | 6543 2109 8765 4321 (Siti Aminah) | 0000 | Rp 2.500.000 |
 
-## Mode kiosk (jalan otomatis saat VM menyala)
+## Mode kiosk terkunci (jalan otomatis saat VM menyala)
 
-1. Buat akun Windows standar `atm`. Jangan hapus akun admin kamu.
-2. Pasang **Autologon** (Microsoft Sysinternals) untuk akun `atm`.
-3. Login sebagai `atm`, buka `regedit`, lalu ke `HKEY_CURRENT_USER\Software\Microsoft\Windows NT\CurrentVersion\Winlogon`.
-4. Buat String Value `Shell` berisi `C:\BRSK-ATM\start-atm.bat`.
-5. Power Options: layar dan sleep ke **Never**. Pause Windows Update.
-6. Restart VM. Urutannya: boot, login otomatis, server jalan, Edge kiosk tampil.
+1. Buat akun Windows **standar** (bukan administrator) bernama `atm`, login sekali supaya profilnya terbentuk. Akun admin kamu jangan dihapus.
+2. Pasang **Autologon** (Microsoft Sysinternals), isi akun `atm` dan passwordnya, klik **Enable**.
+3. Login sebagai `atm`, buka folder `C:\BRSK-ATM`, lalu jalankan `kiosk-on.bat`.
+4. Power Options: layar dan sleep ke **Never**. Pause Windows Update.
+5. Restart VM. Urutannya: boot, login otomatis, server jalan, Edge kiosk terkunci tampil.
 
-Keluar dari kiosk: `Ctrl+Alt+Del`, Sign out, lalu login sebagai admin.
+Yang dilakukan `kiosk-on.bat` (hanya untuk akun yang menjalankannya):
 
-Kalau Edge ada di `C:\Program Files\` (bukan `(x86)`), ubah path di `start-atm.bat`.
+| Pengaturan | Efek |
+|---|---|
+| Shell diganti `start-atm.bat` | Tidak ada desktop, taskbar, atau Start menu |
+| Task Manager dimatikan | `Ctrl+Shift+Esc` dan Task Manager di menu `Ctrl+Alt+Del` tidak bisa dibuka |
+| Lock dan ganti password dimatikan | `Win+L` dan opsi di layar `Ctrl+Alt+Del` hilang |
+| Sticky/Filter/Toggle Keys dimatikan | Tidak ada dialog muncul saat Shift ditekan 5 kali |
+| Screensaver dan notifikasi dimatikan | Layar ATM tidak terganggu |
+| Edge dibuka berulang | Kalau Edge ditutup (`Alt+F4`), otomatis terbuka lagi |
+
+Keluar atau mengelola VM: `Ctrl+Alt+Del`, Sign out, lalu login sebagai admin (opsi Sign out sengaja dibiarkan tersedia untuk pemilik).
+
+Membuka kunci: sebagai admin (dan akun `atm` sudah sign out) jalankan `kiosk-off.bat` (atau `kiosk-off.bat namaakun`).
 
 ## Update dari GitHub
 
