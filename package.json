@@ -1,0 +1,10 @@
+{
+  "name": "brsk-atm",
+  "version": "1.0.0",
+  "description": "Simulasi ATM BRSK (Node.js + MySQL)",
+  "private": true,
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js", "cek": "node server.js cek" },
+  "dependencies": { "mysql2": "^3.9.0" }
+}

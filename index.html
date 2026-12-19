@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM BRSK</title>
+<style>
+:root{--bz:#0e1a2e;--ln:#2a3f66;--s1:#0b4a8f;--s2:#052a57;--acc:#ffc20e}
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 25%,#18284a,#050a14);font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+#atm{height:100vh;max-width:1150px;margin:0 auto;padding:1.2vh 1.5vw;display:flex;flex-direction:column;gap:1.2vh}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:0 1vw;font-weight:700;font-size:2.4vh;color:var(--acc)}
+.hd small{color:#9fb0cc;font-weight:400;font-size:2vh}
+.row{flex:1;min-height:0;display:flex;gap:1.2vw;background:var(--bz);padding:1.2vh 1.2vw;border-radius:14px;border:2px solid var(--ln)}
+.side{width:7vw;display:flex;flex-direction:column}
+.sw{flex:1;display:flex;align-items:center}
+.sb{width:100%;height:5.5vh;border:0;border-radius:8px;background:linear-gradient(#d4dae6,#8793a9);box-shadow:0 3px 0 #475368;cursor:pointer}
+.sb:active{transform:translateY(2px);box-shadow:0 1px 0 #475368}
+.screen{flex:1;min-width:0;display:grid;grid-template-columns:21% 1fr 21%;background:linear-gradient(160deg,var(--s1),var(--s2));border:.7vh solid #000;border-radius:10px;box-shadow:inset 0 0 50px #000a}
+.lab{display:flex;flex-direction:column}
+.l{flex:1;display:flex;align-items:center;font-size:2.1vh;font-weight:600;padding:0 .6vw;line-height:1.15}
+.lab.r .l{justify-content:flex-end;text-align:right}
+.l:not(.on){visibility:hidden}
+.mid{display:flex;flex-direction:column;padding:2vh .8vw;text-align:center;min-width:0}
+.mid h1{font-size:3.2vh;color:var(--acc);border-bottom:1px solid #fff3;padding-bottom:1vh;margin-bottom:1.2vh}
+.bd{flex:1;font-size:2.4vh;display:flex;flex-direction:column;justify-content:center;gap:1vh}
+.big{font-size:3.2vh;font-weight:600}.sm{font-size:1.9vh;opacity:.8}.err{color:#ff9d92;font-weight:700}.ok{color:#7ee2a0;font-weight:700}
+.fld{margin:1vh auto 0;min-width:60%;padding:1vh 2vw;background:#00132b;border:2px solid var(--acc);border-radius:8px;font:700 3.4vh Consolas,monospace;letter-spacing:.25em}
+.ln{display:flex;justify-content:space-between;gap:1vw;font-size:2.1vh;border-bottom:1px dashed #fff3;padding:.5vh 0;text-align:left}
+.bt{height:28vh;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:1.5vw}
+.pn{background:var(--bz);border:2px solid var(--ln);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;font-size:1.7vh;color:#9fb0cc}
+.bar{width:80%;height:2.2vh;background:#000;border-radius:4px;box-shadow:0 0 0 3px #3a4d72}
+.led{width:1.6vh;height:1.6vh;border-radius:50%;background:#33415c}
+.led.on{background:#2ecc71;box-shadow:0 0 10px #2ecc71}
+.led.wait{background:var(--acc);box-shadow:0 0 10px var(--acc);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+.cs{width:80%;height:7vh;background:#000;border-radius:6px;position:relative;overflow:hidden;box-shadow:0 0 0 3px #3a4d72}
+.nt{position:absolute;left:10%;width:80%;height:4vh;bottom:-5vh;background:linear-gradient(#8fdba8,#3a8f5a);border-radius:3px;transition:bottom .9s}
+.nt+.nt{left:15%;background:linear-gradient(#e0c26a,#a98524);transition-delay:.25s}
+.out .nt{bottom:.6vh}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:.8vh .6vw;padding:1.2vh 1vw}
+.k{border:0;border-radius:6px;background:linear-gradient(#5a6c8e,#2c3e5e);color:#fff;font:700 2.6vh "Segoe UI";cursor:pointer;box-shadow:0 3px 0 #101a2c}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #101a2c}
+.k.f{font-size:1.8vh}.k.c{background:linear-gradient(#e74c3c,#a93226)}.k.y{background:linear-gradient(#f4d03f,#b7950b);color:#111}.k.g{background:linear-gradient(#2ecc71,#1e8449)}
+pre.rc{font:1.7vh Consolas,monospace;text-align:left;white-space:pre;background:#f4f1e8;color:#111;padding:1vh 1.2vw;border-radius:6px;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="atm">
+  <div class="hd"><span>BRSK</span><small id="clk"></small></div>
+  <div class="row">
+    <div class="side" id="sbL"></div>
+    <div class="screen">
+      <div class="lab" id="labL"></div>
+      <div class="mid"><h1 id="t"></h1><div class="bd" id="bd"></div><div class="fld" id="fld"></div></div>
+      <div class="lab r" id="labR"></div>
+    </div>
+    <div class="side" id="sbR"></div>
+  </div>
+  <div class="bt">
+    <div class="pn"><span>Slot kartu</span><div class="bar"></div><div class="led" id="led"></div></div>
+    <div class="pn" style="padding:0"><div class="kp" id="kp" style="width:100%;height:100%"></div></div>
+    <div class="pn"><span>Slot uang tunai</span><div class="cs" id="cs"><div class="nt"></div><div class="nt"></div></div></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const mk=c=>'**** **** **** '+c.slice(-4);
+const pad=a=>{a=a||[];return[0,1,2,3].map(i=>a[i]||null)};
+const S={card:null,token:null,name:'',buf:'',scr:null,tok:0,idle:0};
+
+async function api(p,b){
+  const o={method:b?'POST':'GET',headers:{'Content-Type':'application/json'}};
+  if(S.token)o.headers['X-Token']=S.token;
+  if(b)o.body=JSON.stringify(b);
+  try{
+    const r=await fetch('/api/'+p,o);
+    if(r.status===401&&S.token){endSession();return null}
+    return await r.json();
+  }catch(e){return{ok:false,msg:'Tidak dapat terhubung ke server ATM.'}}
+}
+function later(fn,ms){const t=S.tok;setTimeout(()=>{if(S.tok===t)fn()},ms)}
+function show(o){
+  S.tok++;S.scr=o;S.buf='';
+  $('#t').textContent=o.t;$('#bd').innerHTML=o.h||'';
+  ['L','R'].forEach(s=>{
+    $('#lab'+s).innerHTML=pad(o[s]).map(b=>'<div class="l'+(b?' on':'')+'">'+(b?(s==='L'?'◀ '+b[0]:b[0]+' ▶'):'.')+'</div>').join('');
+  });
+  drawIn();resetIdle();
+  $('#led').className='led'+(S.card?' on':(o.wait?' wait':''));
+}
+function drawIn(){
+  const f=$('#fld'),i=S.scr.inp;
+  if(!i){f.style.display='none';return}
+  f.style.display='block';
+  let v=S.buf;
+  if(i.mask)v='●'.repeat(v.length);else if(i.amt&&v)v=rp(v);
+  f.textContent=v||'\u00a0';
+}
+function resetIdle(){
+  clearTimeout(S.idle);
+  if(S.card)S.idle=setTimeout(()=>{if(S.card)endSession()},45000);
+}
+function beep(){
+  try{const c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());
+  const o=c.createOscillator(),g=c.createGain();o.frequency.value=1100;g.gain.value=.06;
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.07)}catch(e){}
+}
+function cash(){const c=$('#cs');c.classList.add('out');setTimeout(()=>c.classList.remove('out'),3500)}
+
+/* ---------- Input ---------- */
+function press(s,i){
+  const b=pad(S.scr[s])[i];
+  if(b&&b[1]){beep();resetIdle();b[1]()}
+}
+function digit(d){
+  const i=S.scr.inp;if(!i)return;
+  beep();resetIdle();
+  if(S.buf.length+d.length<=i.max){S.buf+=d;drawIn()}
+}
+function clearKey(){beep();S.buf='';drawIn()}
+function enterKey(){beep();const i=S.scr.inp;if(i)i.ok(S.buf)}
+function cancelKey(){beep();if(S.scr.cancel)S.scr.cancel()}
+
+/* ---------- Helper layar ---------- */
+async function run(p,b,cb){
+  show({t:'Mohon Tunggu',h:'<p class="big">Transaksi sedang diproses...</p><p class="sm">Jangan tinggalkan mesin ATM</p>'});
+  const t=S.tok;
+  const [r]=await Promise.all([api(p,b),new Promise(x=>setTimeout(x,1300))]);
+  if(r&&S.tok===t)cb(r);
+}
+function ask(t,h,inp,back){
+  show({t,h,inp,R:[null,null,null,['Batal',back||menu]],cancel:back||menu});
+}
+function err(msg,back){
+  show({t:'Perhatian',h:'<p class="err">'+msg+'</p>'});later(back||menu,2600);
+}
+function done(t,lines,extra,rc){
+  show({t,h:(extra||'')+lines.map(l=>'<div class="ln"><span>'+l[0]+'</span><b>'+l[1]+'</b></div>').join(''),
+    L:[['Transaksi lain',menu]].concat(rc?[['Cetak struk',()=>struk(rc,()=>done(t,lines,extra,rc))]]:[]),
+    R:[null,null,null,['Selesai',endSession]],cancel:endSession});
+}
+function struk(rc,back){
+  const w=(a,b)=>(a+' '.repeat(14)).slice(0,14)+': '+b;
+  const ln=['       STRUK ATM BRSK','------------------------------',
+    w('Tanggal',rc.waktu),w('ATM ID','BRSK-0001'),w('Kartu',mk(S.card)),w('No. Ref',rc.ref),w('Jenis',rc.jenis),
+    w('Jumlah',rp(rc.jumlah)),rc.ket?w('Ket',rc.ket):'',w('Saldo',rp(rc.saldo)),
+    '------------------------------','  Simpan struk sebagai bukti'];
+  show({t:'Struk Transaksi',h:'<pre class="rc">'+ln.filter(Boolean).join('\n')+'</pre>',
+    L:[['Kembali',back]],R:[null,null,null,['Selesai',endSession]],cancel:back});
+}
+
+/* ---------- Layar ---------- */
+async function idle(){
+  S.card=S.token=null;
+  show({t:'Selamat Datang',wait:1,h:'<p class="big">Silakan masukkan kartu Anda</p><p class="sm">Memuat...</p>'});
+  const t=S.tok,r=await api('cards');
+  if(S.tok!==t)return;
+  if(!r.ok){
+    show({t:'Selamat Datang',wait:1,h:'<p class="err">'+r.msg+'</p>'});
+    return later(idle,4000);
+  }
+  show({t:'Selamat Datang',wait:1,
+    h:'<p class="big">Silakan masukkan kartu Anda</p><p class="sm">Simulasi: pilih kartu demo di samping</p>',
+    L:r.cards.map(k=>[k.nama.split(' ')[0]+' ·'+k.card.slice(-4),()=>insert(k.card)])});
+}
+async function insert(c){
+  const r=await api('card',{card:c});
+  if(!r.ok){show({t:'Kartu Ditolak',h:'<p class="err">'+r.msg+'</p>'});return later(idle,3500)}
+  S.card=c;pinScreen();
+}
+function pinScreen(e){
+  show({t:'Masukkan PIN',
+    h:'<p class="sm">Kartu '+mk(S.card)+'</p><p>Ketik 4 digit PIN, lalu tekan Masuk</p>'+(e?'<p class="err">'+e+'</p>':''),
+    inp:{max:4,mask:1,ok:checkPin},R:[null,null,null,['Batal',endSession]],cancel:endSession});
+}
+async function checkPin(v){
+  if(v.length<4)return pinScreen('PIN harus 4 digit.');
+  const r=await api('pin',{card:S.card,pin:v});
+  if(r.ok){S.token=r.token;S.name=r.nama;return menu()}
+  if(r.blocked){show({t:'Kartu Diblokir',h:'<p class="err">'+r.msg+'</p>'});return later(idle,3500)}
+  pinScreen(r.msg);
+}
+function menu(){
+  show({t:'Menu Utama',h:'<p class="big">Halo, '+S.name+'</p><p class="sm">Pilih transaksi</p>',
+    L:[['Tarik Tunai',withdraw],['Setor Tunai',deposit],['Cek Saldo',balance],['Mutasi',mutasi]],
+    R:[['Transfer',transfer],['Ganti PIN',chpin],null,['Selesai',endSession]],cancel:endSession});
+}
+
+/* Tarik tunai */
+function withdraw(){
+  const A=[100000,300000,500000,1000000,1500000,2000000];
+  const b=n=>[rp(n),()=>doWd(n)];
+  show({t:'Tarik Tunai',h:'<p>Pilih nominal penarikan</p>',
+    L:[b(A[0]),b(A[1]),b(A[2]),b(A[3])],R:[b(A[4]),b(A[5]),['Nominal lain',wdCustom],['Kembali',menu]],cancel:menu});
+}
+function wdCustom(){
+  ask('Nominal Lain','<p>Kelipatan Rp 50.000</p><p class="sm">Maksimal Rp 5.000.000 per transaksi</p>',
+    {max:7,amt:1,ok:v=>doWd(+v)},withdraw);
+}
+function doWd(n){
+  run('tarik',{amount:n},r=>{
+    if(!r.ok)return err(r.msg,withdraw);
+    cash();
+    done('Penarikan Berhasil',[['Jumlah',rp(n)],['Sisa saldo',rp(r.saldo)]],'<p class="ok">Silakan ambil uang Anda</p>',r.rc);
+  });
+}
+
+/* Setor tunai */
+function deposit(){
+  ask('Setor Tunai','<p>Masukkan jumlah setoran</p><p class="sm">Kelipatan Rp 50.000, maksimal Rp 10.000.000</p>',
+    {max:8,amt:1,ok:v=>{
+      show({t:'Konfirmasi Setoran',h:'<p>Masukkan uang '+rp(v)+' ke slot, lalu tekan Konfirmasi</p>',
+        L:[['Konfirmasi',()=>run('setor',{amount:+v},r=>r.ok?
+          done('Setoran Berhasil',[['Jumlah',rp(v)],['Saldo sekarang',rp(r.saldo)]],'',r.rc):err(r.msg,deposit))]],
+        R:[null,null,null,['Batal',menu]],cancel:menu});
+    }});
+}
+
+/* Saldo dan mutasi */
+async function balance(){
+  const r=await api('saldo');
+  if(r&&r.ok)done('Informasi Saldo',[['Pemilik',S.name],['Kartu',mk(S.card)],['Saldo',rp(r.saldo)]]);
+}
+async function mutasi(){
+  const r=await api('mutasi');
+  if(!r||!r.ok)return;
+  show({t:'Mutasi Terakhir',
+    h:r.data.length?r.data.map(x=>'<div class="ln"><span>'+x.waktu.slice(5,16)+' · '+x.jenis+'</span><b>'+(x.jumlah<0?'-':'+')+rp(Math.abs(x.jumlah))+'</b></div>').join(''):'<p class="sm">Belum ada transaksi.</p>',
+    L:[['Kembali',menu]],R:[null,null,null,['Selesai',endSession]],cancel:menu});
+}
+
+/* Transfer */
+function transfer(){
+  ask('Transfer','<p>Masukkan nomor kartu tujuan (16 digit)</p><p class="sm">Nama penerima akan ditampilkan untuk konfirmasi</p>',
+    {max:16,ok:async v=>{
+      const r=await api('cari',{to:v});
+      if(!r.ok)return err(r.msg,transfer);
+      ask('Jumlah Transfer','<p>Ke: '+r.nama+'</p><p class="sm">Kelipatan Rp 50.000</p>',{max:8,amt:1,ok:w=>
+        show({t:'Konfirmasi Transfer',h:'<p>Kirim '+rp(w)+' ke</p><p class="big">'+r.nama+'</p>',
+          L:[['Ya, kirim',()=>run('transfer',{to:v,amount:+w},x=>x.ok?
+            done('Transfer Berhasil',[['Tujuan',r.nama],['Jumlah',rp(w)],['Sisa saldo',rp(x.saldo)]],'',x.rc):err(x.msg,transfer))]],
+          R:[null,null,null,['Batal',menu]],cancel:menu})},transfer);
+    }});
+}
+
+/* Ganti PIN */
+function chpin(){
+  ask('Ganti PIN','<p>Masukkan PIN lama</p>',{max:4,mask:1,ok:o=>
+    ask('Ganti PIN','<p>Masukkan PIN baru (4 digit)</p>',{max:4,mask:1,ok:p=>
+      ask('Ganti PIN','<p>Ulangi PIN baru</p>',{max:4,mask:1,ok:q=>
+        q!==p?err('PIN baru tidak sama. Ulangi dari awal.',chpin):
+        run('ganti',{old:o,new:p},r=>r.ok?done('PIN Berubah',[['Status','PIN baru aktif']]):err(r.msg,chpin))},chpin)},chpin)},menu);
+}
+
+function endSession(){
+  if(S.token)api('keluar',{});
+  S.token=null;S.card=null;
+  show({t:'Terima Kasih',h:'<p class="big">Transaksi selesai</p><p>Silakan ambil kartu Anda</p>'});
+  $('#led').className='led wait';
+  later(idle,3000);
+}
+
+/* ---------- Susun antarmuka ---------- */
+['L','R'].forEach(s=>{
+  $('#sb'+s).innerHTML=[0,1,2,3].map(i=>'<div class="sw"><button class="sb" data-s="'+s+'" data-i="'+i+'" aria-label="Tombol '+(i+1)+'"></button></div>').join('');
+});
+document.querySelectorAll('.sb').forEach(b=>b.addEventListener('click',()=>press(b.dataset.s,+b.dataset.i)));
+const keys=[['1'],['2'],['3'],['Batal','c f',cancelKey],['4'],['5'],['6'],['Hapus','y f',clearKey],['7'],['8'],['9'],['Masuk','g f',enterKey],[null],['0'],[null],[null]];
+keys.forEach(k=>{
+  const b=document.createElement(k[0]?'button':'div');
+  if(k[0]){b.textContent=k[0];b.className='k '+(k[1]||'');
+    b.addEventListener('click',k[2]||(()=>digit(k[0])))}
+  $('#kp').appendChild(b);
+});
+document.addEventListener('keydown',e=>{
+  if(/^[0-9]$/.test(e.key))digit(e.key);
+  else if(e.key==='Enter')enterKey();
+  else if(e.key==='Backspace'){S.buf=S.buf.slice(0,-1);drawIn()}
+  else if(e.key==='Escape')cancelKey();
+  else if(/^F[1-8]$/.test(e.key)){e.preventDefault();const n=+e.key.slice(1);press(n<5?'L':'R',(n-1)%4)}
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const clk=()=>{$('#clk').textContent=new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})};
+setInterval(clk,1000);clk();
+idle();
+</script>
+</body>
+</html>
